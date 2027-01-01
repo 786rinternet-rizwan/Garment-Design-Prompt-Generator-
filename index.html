@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garment Design Grid Prompt Builder</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --accent: #0f766e;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      padding: 12px 10px;
+      border: 2px solid var(--border);
+      background: #f9fafb;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .mode-btn strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .mode-btn span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .mode-btn.active strong {
+      color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-2, .mode-switch {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .output-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 16px;
+    }
+
+    .output-box textarea {
+      min-height: 150px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      background: #fff;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-share {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-share:hover {
+      background: #0d9488;
+    }
+
+    .btn-full {
+      grid-column: span 2;
+      background: #374151;
+      color: #fff;
+      padding: 10px;
+      font-size: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .tip {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Garment Design Grid Prompt Builder</h1>
+  <p class="subtitle">1-Click Catalog Prompts — Same Base Design ya Bilkul Naya Unique Design</p>
+
+  <!-- Mode Selection -->
+  <div class="mode-switch">
+    <button type="button" class="mode-btn active" id="modeSame" onclick="setMode('same')">
+      <strong>Mode 1: Same Base Design</strong>
+      <span>Meri photo ke cut/pattern par alag colors &amp; variations</span>
+    </button>
+    <button type="button" class="mode-btn" id="modeNew" onclick="setMode('new')">
+      <strong>Mode 2: Completely Unique</strong>
+      <span>Purani photo se bilkul alag, naye designer styles</span>
+    </button>
+  </div>
+
+  <!-- Core Options -->
+  <div class="grid-2">
+    <div class="field">
+      <label for="garment">Garment Type</label>
+      <select id="garment" onchange="generatePrompt()">
+        <option value="Men's Cotton Kurta">Men's Cotton Kurta</option>
+        <option value="Men's Jubba / Thobe">Men's Jubba / Thobe</option>
+        <option value="Men's Designer Shirt">Men's Designer Shirt</option>
+        <option value="Ladies' Kurti">Ladies' Kurti</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="gridCount">Kitni Variations (Grid)</label>
+      <select id="gridCount" onchange="generatePrompt()">
+        <option value="9">9 Designs (3x3 Grid)</option>
+        <option value="12">12 Designs (3x4 Grid)</option>
+        <option value="16" selected>16 Designs (4x4 Grid)</option>
+        <option value="20">20 Designs (4x5 Grid)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="field">
+      <label for="baseColor">Base Fabric Color</label>
+      <select id="baseColor" onchange="generatePrompt()">
+        <option value="crisp white">White (Safed)</option>
+        <option value="off-white ivory">Off-White / Ivory</option>
+        <option value="jet black">Black</option>
+        <option value="pastel beige">Beige / Cream</option>
+        <option value="assorted premium solid colors">Mixed / Assorted Colors</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="background">Studio Background</label>
+      <select id="background" onchange="generatePrompt()">
+        <option value="clean light grey studio background, ghost mannequin front view">Ghost Mannequin (E-commerce)</option>
+        <option value="soft ivory minimal studio background, flat-lay product photography">Flat-Lay Minimal</option>
+        <option value="luxury boutique neutral beige wall, hanging on matte hanger">Boutique Hanger Look</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Mode 1 Specific Controls -->
+  <div id="sameControls">
+    <div class="field">
+      <label>Contrast Color Themes (Click to select/deselect)</label>
+      <div class="chips" id="colorChips">
+        <div class="chip selected" data-val="Navy Blue">Navy Blue</div>
+        <div class="chip selected" data-val="Deep Maroon">Deep Maroon</div>
+        <div class="chip selected" data-val="Bottle Green">Bottle Green</div>
+        <div class="chip selected" data-val="Royal Blue">Royal Blue</div>
+        <div class="chip selected" data-val="Mustard Gold">Mustard Gold</div>
+        <div class="chip selected" data-val="Slate Grey">Slate Grey</div>
+        <div class="chip selected" data-val="Olive Green">Olive Green</div>
+        <div class="chip selected" data-val="Coffee Brown">Coffee Brown</div>
+        <div class="chip" data-val="Black">Black</div>
+        <div class="chip" data-val="Wine Burgundy">Wine Burgundy</div>
+        <div class="chip" data-val="Indigo">Indigo</div>
+        <div class="chip" data-val="Classic Ivory">Classic Ivory</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="detailNote">Extra Detail / Hardware Instruction (Optional)</label>
+      <input type="text" id="detailNote" value="3-strip white & 3-strip contrast basket-weave chatai panel, matching collar & placket piping, antique gold cuff buckles" oninput="generatePrompt()" />
+    </div>
+  </div>
+
+  <!-- Mode 2 Specific Controls -->
+  <div id="newControls" style="display: none;">
+    <div class="field">
+      <label>Naye Style Elements Include Karein</label>
+      <div class="chips" id="styleChips">
+        <div class="chip selected" data-val="asymmetrical side placket">Asymmetrical Placket</div>
+        <div class="chip selected" data-val="fine pintucks and pleated yoke">Pintucks &amp; Pleats</div>
+        <div class="chip selected" data-val="minimal geometric thread embroidery">Geometric Embroidery</div>
+        <div class="chip selected" data-val="angrakha cross-over wrap">Angrakha Style</div>
+        <div class="chip selected" data-val="contrast textured linen panels">Textured Panels</div>
+        <div class="chip selected" data-val="band collar with metallic clasp">Metallic Clasp Collar</div>
+        <div class="chip selected" data-val="diagonal chevron pleats">Diagonal Pleats</div>
+        <div class="chip selected" data-val="subtle piping and concealed buttons">Hidden Placket</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generated Prompt -->
+  <div class="output-box">
+    <label for="promptOutput">Generated Prompt (Copy karke Gemini mein paste karein)</label>
+    <textarea id="promptOutput" readonly></textarea>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" onclick="copyPrompt()">
+        📋 Copy Prompt
+      </button>
+      <button type="button" class="btn btn-share" onclick="sharePrompt()">
+        📤 Share (Phone Menu)
+      </button>
+      <button type="button" class="btn btn-full" onclick="openWhatsApp()">
+        💬 Direct WhatsApp par bhejein
+      </button>
+    </div>
+  </div>
+
+  <div class="tip">
+    <strong>Tip:</strong>
+    Mode 1 mein apni reference photo <b>zaroor attach karein</b>.
+    Mode 2 mein agar bilkul alag design chahiye, toh sirf ye prompt paste karein (purani photo attach na karein).
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+  let currentMode = 'same';
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('modeSame').classList.toggle('active', mode === 'same');
+    document.getElementById('modeNew').classList.toggle('active', mode === 'new');
+    document.getElementById('sameControls').style.display = mode === 'same' ? 'block' : 'none';
+    document.getElementById('newControls').style.display = mode === 'new' ? 'block' : 'none';
+    generatePrompt();
+  }
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('selected');
+      generatePrompt();
+    });
+  });
+
+  function getSelectedChips(containerId) {
+    return Array.from(document.querySelectorAll(`#${containerId} .chip.selected`))
+      .map(el => el.getAttribute('data-val'));
+  }
+
+  function generatePrompt() {
+    const garment = document.getElementById('garment').value;
+    const count = document.getElementById('gridCount').value;
+    const baseColor = document.getElementById('baseColor').value;
+    const bg = document.getElementById('background').value;
+    const detailNote = document.getElementById('detailNote').value.trim();
+
+    let prompt = '';
+
+    if (currentMode === 'same') {
+      const colors = getSelectedChips('colorChips');
+      const colorList = colors.length ? colors.join(', ') : 'Navy Blue, Maroon, Bottle Green, Royal Blue, Slate Grey, Mustard Gold';
+      prompt = `Create a crisp, high-resolution e-commerce catalog grid showing ${count} premium design variations of the uploaded ${garment}. Keep the exact base garment cut, collar shape, placket length, seam placement, and silhouette identical to the reference photo. Only vary the contrast accent colors and trims across the ${count} tiles using: ${colorList}. Base fabric: ${baseColor}. ${detailNote ? 'Key detailing to preserve/apply cleanly: ' + detailNote + '.' : ''} Render each variation on a ${bg} with even studio lighting, realistic cotton fabric texture, clean stitching, and a small neat label below each tile (01 to ${count}). No distorted hardware, no extra cluttered straps, ultra-sharp tailoring.`;
+    } else {
+      const styles = getSelectedChips('styleChips');
+      const styleList = styles.length ? styles.join(', ') : 'asymmetrical plackets, pintucks, minimalist embroidery, textured yokes, contrast borders, modern band collars';
+      prompt = `Generate a high-resolution fashion designer catalog grid featuring ${count} completely different, unique, modern ${garment} designs. Do NOT repeat the same chest pattern—each tile must be a distinct, unrelated designer concept in ${baseColor} with tasteful accents. Include a diverse variety of styles such as: ${styleList}. Render every design on a ${bg} with realistic fabric draping, crisp professional stitching, studio lighting, and a clean label under each tile (Style 01 to Style ${count}). Premium boutique aesthetic, ready for e-commerce.`;
+    }
+
+    document.getElementById('promptOutput').value = prompt;
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function copyPrompt() {
+    const text = document.getElementById('promptOutput').value;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Prompt copied!');
+    }).catch(() => {
+      const el = document.getElementById('promptOutput');
+      el.select();
+      document.execCommand('copy');
+      showToast('Prompt copied!');
+    });
+  }
+
+  async function sharePrompt() {
+    const text = document.getElementById('promptOutput').value;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Garment Design Prompt',
+          text: text
+        });
+      } catch (err) {
+        // User cancelled share sheet
+      }
+    } else {
+      copyPrompt();
+      showToast('Share menu not supported — prompt copied!');
+    }
+  }
+
+  function openWhatsApp() {
+    const text = document.getElementById('promptOutput').value;
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+  }
+
+  // Initial prompt generation
+  generatePrompt();
+</script>
+</body>
+</html>
