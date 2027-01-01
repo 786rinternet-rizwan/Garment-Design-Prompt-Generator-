@@ -11,6 +11,8 @@
       --primary: #1e3a8a;
       --primary-hover: #1d4ed8;
       --accent: #0f766e;
+      --done: #16a34a;
+      --done-hover: #15803d;
       --text: #1f2937;
       --muted: #6b7280;
       --border: #e5e7eb;
@@ -52,6 +54,64 @@
       font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 18px;
+    }
+
+    /* Upload Box */
+    .upload-box {
+      border: 2px dashed #93c5fd;
+      background: #eff6ff;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .upload-box:hover {
+      background: #dbeafe;
+    }
+
+    .upload-box input[type="file"] {
+      display: none;
+    }
+
+    .upload-label {
+      display: block;
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .upload-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    #previewContainer {
+      display: none;
+      margin-top: 12px;
+      position: relative;
+    }
+
+    #photoPreview {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .remove-photo-btn {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
     .mode-switch {
@@ -156,7 +216,28 @@
       border-color: var(--primary);
     }
 
+    /* Done / Generate Button */
+    .btn-done {
+      width: 100%;
+      padding: 14px;
+      background: var(--done);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+      transition: background 0.2s;
+    }
+
+    .btn-done:hover {
+      background: var(--done-hover);
+    }
+
     .output-box {
+      display: none;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -255,7 +336,19 @@
 
 <div class="container">
   <h1>Garment Design Grid Prompt Builder</h1>
-  <p class="subtitle">1-Click Catalog Prompts — Same Base Design ya Bilkul Naya Unique Design</p>
+  <p class="subtitle">1-Click Catalog Prompts — फोटो अपलोड करें, ऑप्शन चुनें और Done दबाएं</p>
+
+  <!-- Photo Upload Section -->
+  <div class="upload-box" onclick="document.getElementById('photoInput').click()">
+    <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoUpload(event)" />
+    <span class="upload-label" id="uploadText">📷 फोटो अपलोड करें (Click karein)</span>
+    <span class="upload-sub">Gallery ya Camera se kurta/shirt ki photo chunein</span>
+    <div id="previewContainer" onclick="event.stopPropagation()">
+      <img id="photoPreview" alt="Uploaded garment preview" />
+      <br />
+      <button type="button" class="remove-photo-btn" onclick="removePhoto()">❌ Photo Hatayein</button>
+    </div>
+  </div>
 
   <!-- Mode Selection -->
   <div class="mode-switch">
@@ -273,7 +366,7 @@
   <div class="grid-2">
     <div class="field">
       <label for="garment">Garment Type</label>
-      <select id="garment" onchange="generatePrompt()">
+      <select id="garment">
         <option value="Men's Cotton Kurta">Men's Cotton Kurta</option>
         <option value="Men's Jubba / Thobe">Men's Jubba / Thobe</option>
         <option value="Men's Designer Shirt">Men's Designer Shirt</option>
@@ -283,7 +376,7 @@
 
     <div class="field">
       <label for="gridCount">Kitni Variations (Grid)</label>
-      <select id="gridCount" onchange="generatePrompt()">
+      <select id="gridCount">
         <option value="9">9 Designs (3x3 Grid)</option>
         <option value="12">12 Designs (3x4 Grid)</option>
         <option value="16" selected>16 Designs (4x4 Grid)</option>
@@ -295,7 +388,7 @@
   <div class="grid-2">
     <div class="field">
       <label for="baseColor">Base Fabric Color</label>
-      <select id="baseColor" onchange="generatePrompt()">
+      <select id="baseColor">
         <option value="crisp white">White (Safed)</option>
         <option value="off-white ivory">Off-White / Ivory</option>
         <option value="jet black">Black</option>
@@ -306,7 +399,7 @@
 
     <div class="field">
       <label for="background">Studio Background</label>
-      <select id="background" onchange="generatePrompt()">
+      <select id="background">
         <option value="clean light grey studio background, ghost mannequin front view">Ghost Mannequin (E-commerce)</option>
         <option value="soft ivory minimal studio background, flat-lay product photography">Flat-Lay Minimal</option>
         <option value="luxury boutique neutral beige wall, hanging on matte hanger">Boutique Hanger Look</option>
@@ -336,7 +429,7 @@
 
     <div class="field">
       <label for="detailNote">Extra Detail / Hardware Instruction (Optional)</label>
-      <input type="text" id="detailNote" value="3-strip white & 3-strip contrast basket-weave chatai panel, matching collar & placket piping, antique gold cuff buckles" oninput="generatePrompt()" />
+      <input type="text" id="detailNote" value="3-strip white & 3-strip contrast basket-weave chatai panel, matching collar & placket piping, antique gold cuff buckles" />
     </div>
   </div>
 
@@ -357,8 +450,13 @@
     </div>
   </div>
 
+  <!-- Done / Generate Button -->
+  <button type="button" class="btn-done" onclick="generatePrompt()">
+    ✅ Done — प्रॉम्प्ट तैयार करें
+  </button>
+
   <!-- Generated Prompt -->
-  <div class="output-box">
+  <div class="output-box" id="outputBox">
     <label for="promptOutput">Generated Prompt (Copy karke Gemini mein paste karein)</label>
     <textarea id="promptOutput" readonly></textarea>
 
@@ -377,7 +475,7 @@
 
   <div class="tip">
     <strong>Tip:</strong>
-    Mode 1 mein apni reference photo <b>zaroor attach karein</b>.
+    Mode 1 mein apni reference photo <b>Gemini mein zaroor attach karein</b>.
     Mode 2 mein agar bilkul alag design chahiye, toh sirf ye prompt paste karein (purani photo attach na karein).
   </div>
 </div>
@@ -386,6 +484,29 @@
 
 <script>
   let currentMode = 'same';
+  let uploadedFile = null;
+
+  function handlePhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    uploadedFile = file;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('photoPreview').src = e.target.result;
+      document.getElementById('previewContainer').style.display = 'block';
+      document.getElementById('uploadText').textContent = '✅ Photo Select Ho Gayi (' + file.name + ')';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removePhoto() {
+    uploadedFile = null;
+    document.getElementById('photoInput').value = '';
+    document.getElementById('photoPreview').src = '';
+    document.getElementById('previewContainer').style.display = 'none';
+    document.getElementById('uploadText').textContent = '📷 फोटो अपलोड करें (Click karein)';
+  }
 
   function setMode(mode) {
     currentMode = mode;
@@ -393,13 +514,11 @@
     document.getElementById('modeNew').classList.toggle('active', mode === 'new');
     document.getElementById('sameControls').style.display = mode === 'same' ? 'block' : 'none';
     document.getElementById('newControls').style.display = mode === 'new' ? 'block' : 'none';
-    generatePrompt();
   }
 
   document.querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {
       chip.classList.toggle('selected');
-      generatePrompt();
     });
   });
 
@@ -428,6 +547,10 @@
     }
 
     document.getElementById('promptOutput').value = prompt;
+    const outputBox = document.getElementById('outputBox');
+    outputBox.style.display = 'block';
+    outputBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    showToast('प्रॉम्प्ट तैयार है!');
   }
 
   function showToast(msg) {
@@ -453,12 +576,13 @@
     const text = document.getElementById('promptOutput').value;
     if (navigator.share) {
       try {
-        await navigator.share({
-          title: 'Garment Design Prompt',
-          text: text
-        });
+        const shareData = { title: 'Garment Design Prompt', text: text };
+        if (uploadedFile && navigator.canShare && navigator.canShare({ files: [uploadedFile] })) {
+          shareData.files = [uploadedFile];
+        }
+        await navigator.share(shareData);
       } catch (err) {
-        // User cancelled share sheet
+        // User cancelled
       }
     } else {
       copyPrompt();
@@ -471,9 +595,6 @@
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank');
   }
-
-  // Initial prompt generation
-  generatePrompt();
 </script>
 </body>
 </html>
